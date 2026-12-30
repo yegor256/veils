@@ -26,20 +26,15 @@ class AlterOut
     method_missing(:to_json, options)
   end
 
-  def method_missing(*args)
+  def method_missing(*args, &block)
     method = args[0]
     raise(StandardError, "Method #{method} is absent in #{@origin}") unless @origin.respond_to?(method)
-    out =
-      if block_given?
-        @origin.__send__(*args) do |*a|
-          yield(*a)
-        end
-      else
-        @origin.__send__(*args)
-      end
+    out = @origin.__send__(*args, &block)
     out = @methods[method].call(out) if @methods.key?(method)
     out
   end
+
+  ruby2_keywords(:method_missing) if respond_to?(:ruby2_keywords, true)
 
   def respond_to?(method, include_private = false)
     @origin.respond_to?(method, include_private) || @methods.key?(method)

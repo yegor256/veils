@@ -48,6 +48,11 @@ require 'alterin'
 obj = AlterIn.new(obj, print: proc { |i| [i + 1] })
 ```
 
+On Ruby 3, keyword arguments remain keyword arguments when forwarded.
+An `AlterIn` transformation receives the original argument list, including
+the final keyword hash when present; if the transformed list still ends in
+a hash, it is forwarded as keywords in that case.
+
 Keep in mind that all classes are thread-safe.
 
 ## How to contribute

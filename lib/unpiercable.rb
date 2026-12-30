@@ -42,21 +42,17 @@ class Unpiercable
     method_missing(:to_json, options)
   end
 
-  def method_missing(*args)
+  def method_missing(*args, &block)
     method = args[0]
     if @methods.key?(method)
       @methods[method]
     else
       raise(StandardError, "Method #{method} is absent in #{@origin}") unless @origin.respond_to?(method)
-      if block_given?
-        @origin.__send__(*args) do |*a|
-          yield(*a)
-        end
-      else
-        @origin.__send__(*args)
-      end
+      @origin.__send__(*args, &block)
     end
   end
+
+  ruby2_keywords(:method_missing) if respond_to?(:ruby2_keywords, true)
 
   def respond_to?(method, include_private = false)
     @origin.respond_to?(method, include_private) || @methods.key?(method)
