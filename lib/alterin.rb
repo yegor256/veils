@@ -31,10 +31,21 @@ class AlterIn
     raise(StandardError, "Method #{method} is absent in #{@origin}") unless @origin.respond_to?(method)
     inputs = args[1..-1]
     last = inputs.last
-    keywords = Hash.respond_to?(:ruby2_keywords_hash?) && last.is_a?(Hash) && Hash.ruby2_keywords_hash?(last)
+    keywords =
+      case last
+      when Hash
+        Hash.respond_to?(:ruby2_keywords_hash?) && Hash.ruby2_keywords_hash?(last)
+      else
+        false
+      end
     if @methods.key?(method)
       inputs = @methods[method].call(inputs)
-      inputs = inputs[0...-1] + [Hash.ruby2_keywords_hash(inputs.last)] if keywords && inputs.last.is_a?(Hash)
+      if keywords
+        case inputs.last
+        when Hash
+          inputs = inputs[0...-1] + [Hash.ruby2_keywords_hash(inputs.last)]
+        end
+      end
     end
     @origin.__send__(method, *inputs, &block)
   end

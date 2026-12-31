@@ -58,6 +58,17 @@ class KeywordsTest < Minitest::Test
     assert_equal({ id: 42, extra: true }, veil.positional({ id: 42 }))
   end
 
+  def test_alterin_passes_basic_object
+    value = BasicObject.new
+    assert_same(value, AlterIn.new(Origin.new).positional(value))
+  end
+
+  def test_alterin_consumes_keywords_into_basic_object
+    value = BasicObject.new
+    veil = AlterIn.new(Origin.new, positional: proc { |_kw| [value] })
+    assert_same(value, veil.positional(id: 42))
+  end
+
   def test_mixed_arguments
     [Veil, Unpiercable, AlterIn, AlterOut].each do |decorator|
       assert_equal([{ id: 1 }, 42], decorator.new(Origin.new).mixed({ id: 1 }, id: 42))
