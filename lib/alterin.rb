@@ -26,19 +26,31 @@ class AlterIn
     method_missing(:to_json, options)
   end
 
-  def method_missing(*args)
+  def method_missing(*args, &block)
     method = args[0]
     raise(StandardError, "Method #{method} is absent in #{@origin}") unless @origin.respond_to?(method)
     inputs = args[1..-1]
-    inputs = @methods[method].call(inputs) if @methods.key?(method)
-    if block_given?
-      @origin.__send__(*([method] + inputs)) do |*a|
-        yield(*a)
+    last = inputs.last
+    keywords =
+      case last
+      when Hash
+        Hash.respond_to?(:ruby2_keywords_hash?) && Hash.ruby2_keywords_hash?(last)
+      else
+        false
       end
-    else
-      @origin.__send__(*([method] + inputs))
+    if @methods.key?(method)
+      inputs = @methods[method].call(inputs)
+      if keywords
+        case inputs.last
+        when Hash
+          inputs = inputs[0...-1] + [Hash.ruby2_keywords_hash(inputs.last)]
+        end
+      end
     end
+    @origin.__send__(method, *inputs, &block)
   end
+
+  ruby2_keywords(:method_missing) if respond_to?(:ruby2_keywords, true)
 
   def respond_to?(method, include_private = false)
     @origin.respond_to?(method, include_private) || @methods.key?(method)

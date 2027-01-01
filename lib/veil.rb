@@ -51,21 +51,17 @@ class Veil
   # @param args [Array] The method name and arguments
   # @return [Object] The result of the method call
   # @raise [RuntimeError] If the method doesn't exist on the original object
-  def method_missing(*args)
+  def method_missing(*args, &block)
     method = args[0]
     if pierce(method)
       raise(StandardError, "Method #{method} is absent in #{@origin}") unless @origin.respond_to?(method)
-      if block_given?
-        @origin.__send__(*args) do |*a|
-          yield(*a)
-        end
-      else
-        @origin.__send__(*args)
-      end
+      @origin.__send__(*args, &block)
     else
       @methods[method]
     end
   end
+
+  ruby2_keywords(:method_missing) if respond_to?(:ruby2_keywords, true)
 
   # Determines if the object responds to the given method.
   # Checks both the original object and the methods hash.
